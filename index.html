@@ -117,6 +117,42 @@ body.mobile-play .touch [data-key="p"],body.mobile-play .touch [data-key="r"]{di
 }
 body.menu-open .touch .pad{visibility:hidden;pointer-events:none}
 .audio{gap:6px}.audio #musicToggle{white-space:nowrap;padding:5px 8px;font-size:11px}@media(max-height:450px){.audio input{width:55px}.audio{gap:4px}}
+
+/* Landscape priority: the board occupies the entire available height. */
+@media (orientation:landscape){
+ body.mobile-play .shell{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(4px,1vw,12px);align-items:stretch;}
+ body.mobile-play .game-wrap{grid-column:2;grid-row:1;width:min(calc((100dvh - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)))*590/688),58vw);height:100%;align-self:stretch;}
+ body.mobile-play canvas{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;}
+ body.mobile-play .toolbar{grid-column:1;grid-row:1;align-self:start;justify-self:center;display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:4px;padding:2px;z-index:2;}
+ body.mobile-play .toolbar label{display:none}body.mobile-play .toolbar #best{flex-basis:100%;text-align:center;font-size:11px}body.mobile-play .toolbar #start{font-size:0}body.mobile-play .toolbar #start:after{content:'Restart';font-size:11px}
+ body.mobile-play .status{grid-column:3;grid-row:1;align-self:start;justify-self:center;max-width:100%;font-size:11px;line-height:1.25;padding:4px;text-align:center;}
+ body.mobile-play .touch .pad{grid-row:1;align-self:center;justify-self:center;gap:6px;padding:0;z-index:2;}
+ body.mobile-play .touch .left-pad{grid-column:1;grid-template-columns:repeat(2,minmax(44px,1fr));}
+ body.mobile-play .touch .right-pad{grid-column:3;grid-template-columns:repeat(2,minmax(44px,1fr));}
+ body.mobile-play .touch button{width:clamp(44px,7vw,58px);height:clamp(44px,17dvh,58px);min-height:44px;min-width:44px;font-size:22px;}
+ body.mobile-play .audio{grid-column:3;grid-row:1;align-self:end;justify-self:center;max-width:100%;gap:4px;flex-wrap:wrap;padding:2px;z-index:2;}
+ body.mobile-play .audio button{font-size:10px;min-height:30px}body.mobile-play .audio label{display:none}
+ body.mobile-play footer{display:none}
+}
+@media(orientation:landscape) and (max-height:300px){body.mobile-play .touch .pad{gap:3px}body.mobile-play .toolbar button{min-height:26px;padding:3px 5px}body.mobile-play .audio button{min-height:26px}body.mobile-play .touch button{height:44px;width:44px}}
+
+
+/* Thumb-first layout: reserve the full height for the board. */
+body.mobile-play .touch button{touch-action:none;user-select:none;-webkit-user-select:none}
+body.mobile-play .game-wrap{touch-action:none}
+@media(orientation:landscape){
+ body.mobile-play .shell{grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);gap:3px}
+ body.mobile-play .game-wrap{width:min(calc((100dvh - max(4px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)))*590/688),62vw)}
+ body.mobile-play .touch .pad{align-self:end;padding-bottom:clamp(6px,9dvh,38px);gap:5px}
+ body.mobile-play .touch .left-pad{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,140px)}
+ body.mobile-play .touch .right-pad{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,140px)}
+ body.mobile-play .touch button{width:100%;min-width:0;height:clamp(44px,16dvh,64px);font-size:24px}
+ body.mobile-play .touch [data-key="ArrowDown"]{grid-column:1/3;width:50%;justify-self:center}
+ body.mobile-play .audio{align-self:center;justify-self:center;max-width:100%;pointer-events:auto}
+ body.mobile-play .audio button{min-height:30px;padding:4px 5px}
+}
+@media(orientation:portrait){body.mobile-play .touch{width:min(100%,480px);gap:5px;padding:0}body.mobile-play .touch .pad{gap:4px}body.mobile-play .touch button{width:clamp(44px,13vw,62px)}}
+@media(orientation:landscape) and (max-height:270px){body.mobile-play .audio{align-self:start;margin-top:38px}body.mobile-play .touch .pad{padding-bottom:3px}body.mobile-play .touch button{height:44px}}
 </style>
 </head>
 <body>
@@ -153,7 +189,7 @@ body.menu-open .touch .pad{visibility:hidden;pointer-events:none}
   <footer>Pastel Blocks · by Jendenson</footer>
 </div>
 <script>
-const mobileLayout=()=>document.body.classList.toggle('mobile-play',navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||innerWidth<=600);mobileLayout();window.addEventListener('resize',mobileLayout);
+const mobileLayout=()=>document.body.classList.toggle('mobile-play',matchMedia('(pointer:coarse)').matches||matchMedia('(hover:none)').matches||innerWidth<=600);mobileLayout();window.addEventListener('resize',mobileLayout);
 const canvas=document.getElementById('c'),g=canvas.getContext('2d'),W=590,H=688,C=32,L=26,T=24,X=376,PW=188,A='#8bdefa',WHITE='#f5faff';
 const modeSelect=document.getElementById('mode');
 const menuOverlay=document.getElementById('menuOverlay');
@@ -188,11 +224,11 @@ function showMenuPanel(type='welcome'){
   if(type==='records'){
     menuPanel.innerHTML='<h3>Records</h3><div>Bloom challenges: <b>'+bestBloom+'</b><br>Zen: <b>'+bestZen+'</b><br>Classic: <b>'+bestClassic+'</b><br><br>Current mode: <b>'+modeLabel()+'</b> · Current best: <b>'+best+'</b></div>';
   } else if(type==='how') {
-    menuPanel.innerHTML='<h3>How to play</h3><div>Move with <b>← →</b> or <b>A D</b>. Rotate with <b>↑</b> or <b>W</b>. Soft drop with <b>↓</b> or <b>S</b>. Hard drop with <b>Space</b>. Press <b>P</b> to pause, <b>R</b> to restart, and <b>Esc</b> or the <b>Menu</b> button to return here.</div>';
+    menuPanel.innerHTML='<h3>How to play</h3><div>Move with <b>← →</b> or <b>A D</b>. Rotate with <b>↑</b> or <b>W</b>. Soft drop with <b>↓</b> or <b>S</b>. Hard drop with <b>Space</b>. Press <b>P</b> to pause, <b>R</b> to restart, and <b>Esc</b> or the <b>Menu</b> button to return here. On mobile: drag sideways to move, tap the board to rotate, drag down to lower, or flick down to drop. Buttons also work.</div>';
   } else if(type==='mode') {
     menuPanel.innerHTML='<h3>Mode changed</h3><div>You are now on <b>'+modeLabel()+'</b>.<br><br>'+(mode==='bloom'?'Bloom adds special pieces, chains, and progressive line goals.':mode==='zen'?'Zen keeps the speed calm and steady for a more relaxing session.':'Classic focuses on clean lines, score growth, and rising speed every 10 lines.')+'</div>';
   } else {
-    menuPanel.innerHTML='<h3>Welcome</h3><div>Stack blocks, clear lines, and find your rhythm. Choose <b>Play</b> to begin.</div>';
+    menuPanel.innerHTML='<h3>Welcome</h3><div>Stack blocks, clear lines, and find your rhythm. On mobile, swipe or use the buttons. Choose <b>Play</b> to begin.</div>';
   }
   menuPanel.scrollTop=0;
 }
@@ -202,6 +238,16 @@ function drop(){if(move(0,1))sound('fall');else lock()}
 function rotate(){let c=current.cells.map(([x,y])=>[-y,x]),mx=Math.min(...c.map(a=>a[0])),my=Math.min(...c.map(a=>a[1]));c=c.map(([x,y])=>[x-mx,y-my]);for(const dx of [0,-1,1])if(valid(pos(current,dx,0,c))){current.cells=c;current.x+=dx;sound('rotate');return}sound('blocked')}
 function key(k){if(adBusy)return;unlock();if(menuOpen){if(k==='Escape'&&started&&!over)setMenu(false);return;}if(!started){if(k==='Escape')return;started=true;paused=false;roundStart=performance.now();reportGameplay();if(k==='r'||k==='p')return;}if(k==='Escape'){setMenu(true);return}if(k==='r'){if(over&&sdkReady&&ADS_ENABLED&&performance.now()-roundStart>60000){restartWithAd();return}reset();started=true;paused=false;menuOverlay.classList.add('hidden');menuOpen=false;sound('restart');reportGameplay();return}if(k==='p'&&!over){paused=!paused;sound(paused?'pause':'resume');reportGameplay();return}if(over||paused)return;if(k==='ArrowLeft'||k==='ArrowRight'){sound(move(k==='ArrowLeft'?-1:1,0)?'move':'blocked')}if(k==='ArrowDown')drop();if(k==='ArrowUp')rotate();if(k===' '){sound('hard');while(move(0,1)){}lock()}}
 document.addEventListener('keydown',e=>{if(e.target.matches('select,input'))return;if(e.target.matches('button')&&e.key===' ')return;let k=e.key.length===1?e.key.toLowerCase():e.key;k=({a:'ArrowLeft',d:'ArrowRight',s:'ArrowDown',w:'ArrowUp'})[k]||k;if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' ','p','r','Escape'].includes(k)){e.preventDefault();if(e.repeat&&['p','r','Escape'].includes(k))return;key(k)}});document.querySelectorAll('[data-key]').forEach(b=>{let delay=null,repeat=null;const stop=()=>{clearTimeout(delay);clearInterval(repeat);delay=repeat=null};b.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);b.blur();key(b.dataset.key);if(['ArrowLeft','ArrowRight','ArrowDown'].includes(b.dataset.key)){stop();delay=setTimeout(()=>{repeat=setInterval(()=>{if(menuOpen||paused||over||document.hidden){stop();return}key(b.dataset.key)},75)},180)}});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,stop);window.addEventListener('blur',stop);b.addEventListener('click',e=>{if(e.detail===0){b.blur();key(b.dataset.key)}})});
+
+// Direct board gestures: tap rotates, drag moves, downward flick drops.
+let gesture=null;
+function gestureOK(){return started&&!menuOpen&&!paused&&!over&&!adBusy&&!document.hidden}
+function boardPoint(e){const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/W,r.height/H);return {x:(e.clientX-r.left-(r.width-W*scale)/2)/scale,y:(e.clientY-r.top-(r.height-H*scale)/2)/scale,scale}}
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||gesture||!gestureOK())return;const p=boardPoint(e);if(p.x<L||p.x>L+320||p.y<T||p.y>T+640)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);gesture={id:e.pointerId,piece:current,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,t:performance.now(),step:Math.max(12,C*p.scale*.85),axis:null};});
+canvas.addEventListener('pointermove',e=>{const q=gesture;if(!q||q.id!==e.pointerId)return;if(!gestureOK()||q.piece!==current){gesture=null;return}e.preventDefault();const dx=e.clientX-q.x,dy=e.clientY-q.y;if(!q.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=q.step*.65)q.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(q.axis==='x'){let n=Math.min(10,Math.floor(Math.abs(e.clientX-q.lastX)/q.step));let dir=Math.sign(e.clientX-q.lastX);while(n--&&current===q.piece){key(dir>0?'ArrowRight':'ArrowLeft');q.lastX+=dir*q.step}}else if(q.axis==='y'&&dy>0){let n=Math.min(20,Math.floor((e.clientY-q.lastY)/q.step));while(n-->0&&current===q.piece){if(!move(0,1))break;sound('fall');q.lastY+=q.step}}});
+canvas.addEventListener('pointerup',e=>{const q=gesture;if(!q||q.id!==e.pointerId)return;gesture=null;if(!gestureOK()||q.piece!==current)return;e.preventDefault();const dx=e.clientX-q.x,dy=e.clientY-q.y,elapsed=performance.now()-q.t;if(!q.axis&&Math.hypot(dx,dy)<q.step*.65&&elapsed<500)key('ArrowUp');else if(q.axis==='y'&&dy>Math.max(32,q.step*2.7)&&elapsed<260&&dy>Math.abs(dx)*1.5)key(' ');});
+for(const evt of ['pointercancel','lostpointercapture'])canvas.addEventListener(evt,()=>gesture=null);window.addEventListener('resize',()=>gesture=null);window.addEventListener('blur',()=>gesture=null);
+
 function rr(x,y,w,h,r,fill,stroke,lw=1){g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}function grad(x,y,x2,y2,a,b){let z=g.createLinearGradient(x,y,x2,y2);z.addColorStop(0,a);z.addColorStop(1,b);return z}function rgb(c){return `rgb(${c.join(',')})`}const blockSprites=new Map();
 function block(x,y,s,c){const key=s+':'+c.join(',');let tile=blockSprites.get(key);if(!tile){tile=document.createElement('canvas');tile.width=tile.height=s*2;const q=tile.getContext('2d');q.scale(2,2);const mix=(v,t,k)=>Math.round(v+(t-v)*k),col=(t,k)=>rgb(c.map(v=>mix(v,t,k)));const r=(x,y,w,h,rad)=>{q.beginPath();q.roundRect(x,y,w,h,rad)};const fill=(x,y,w,h,rad,color)=>{r(x,y,w,h,rad);q.fillStyle=color;q.fill()};let p=s*.055,z=s-2*p; q.shadowColor=col(255,.2);q.shadowBlur=s*.16;fill(p,p,z,z,s*.2,col(255,.45));q.shadowBlur=0;let body=q.createLinearGradient(p,p,p+s*.25,s-p);body.addColorStop(0,col(255,.66));body.addColorStop(.23,col(255,.28));body.addColorStop(.57,rgb(c));body.addColorStop(1,col(0,.20));fill(p,p,z,z,s*.2,body);r(p+.5,p+.5,z-1,z-1,s*.19);q.strokeStyle=col(255,.79);q.lineWidth=s*.055;q.stroke();let sheen=q.createLinearGradient(0,p,0,s*.55);sheen.addColorStop(0,'#ffffffa8');sheen.addColorStop(1,'#ffffff00');fill(s*.13,s*.105,s*.74,s*.39,s*.14,sheen);q.strokeStyle='#ffffffc9';q.lineWidth=s*.055;q.lineCap='round';q.beginPath();q.moveTo(s*.18,s*.32);q.quadraticCurveTo(s*.16,s*.17,s*.34,s*.17);q.stroke();q.fillStyle='#ffffffd9';q.beginPath();q.ellipse(s*.41,s*.17,s*.045,s*.022,0,0,Math.PI*2);q.fill();blockSprites.set(key,tile)}g.drawImage(tile,x,y,s,s)}
 function text(s,x,y,size=19,color=A,bold=true,center=false){g.font=`${bold?'bold ':''}${size}px Arial`;g.fillStyle=color;g.textAlign=center?'center':'left';g.fillText(s,x,y)}function card(y,h){rr(X,y,PW,h,13,'#071d3a');rr(X+1,y+1,PW-2,h-2,13,grad(X,y,X,y+h,'#1c5079','#081b38'));rr(X+8,y+7,PW-16,Math.max(10,h/5),9,'#ffffff16');rr(X,y,PW,h,13,null,A,2.2);rr(X+2,y+2,PW-4,h-4,12,null,'#bef1ff55')}
